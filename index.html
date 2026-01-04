@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>LED Signal Tool – MediaPro International</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+:root{
+ --bg:#f4f4f9;--card:#ffffff;--text:#333;
+ --header:#007BFF;--box:#e7f1ff;--box-text:#003366;
+}
+body.dark{
+ --bg:#121212;--card:#1e1e1e;--text:#f0f0f0;
+ --header:#1f6feb;--box:#2b3a55;--box-text:#ffffff;
+}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:var(--bg);
+ color:var(--text);
+ transition:.3s;
+}
+
+/* Header */
+header{
+ background:var(--header);
+ color:#fff;
+ padding:14px 18px;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+}
+header button{
+ border:none;
+ border-radius:20px;
+ padding:6px 14px;
+ cursor:pointer;
+ background:#fff;
+ color:var(--header);
+}
+
+/* Sections */
+.section{
+ display:none;
+ padding:20px 15px;
+}
+.section.active{
+ display:block;
+}
+
+/* Home */
+.homeBox{
+ max-width:320px;
+ margin:60px auto;
+ background:var(--card);
+ padding:30px;
+ border-radius:14px;
+ text-align:center;
+ box-shadow:0 6px 18px rgba(0,0,0,.15);
+}
+.homeBox button{
+ width:100%;
+ margin:10px 0;
+ padding:12px;
+ border:none;
+ border-radius:10px;
+ background:var(--header);
+ color:#fff;
+ font-size:16px;
+ cursor:pointer;
+}
+
+/* Tables */
+table{
+ width:100%;
+ border-collapse:collapse;
+ background:var(--card);
+}
+th,td{
+ padding:10px;
+ border:1px solid #5553;
+}
+th{
+ background:var(--header);
+ color:#fff;
+}
+input,select{
+ width:100%;
+ padding:8px;
+ font-size:14px;
+ background:var(--card);
+ color:var(--text);
+ border:1px solid #777;
+ border-radius:6px;
+}
+.value{
+ font-weight:bold;
+ padding:6px 16px;
+ border-radius:8px;
+ background:var(--box);
+ color:var(--box-text);
+ display:inline-block;
+ min-width:80px;
+ text-align:center;
+}
+
+/* Footer */
+footer{
+ text-align:center;
+ padding:14px;
+ font-size:13px;
+ color:#777;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <b>LED Signal Tool</b>
+ <button onclick="toggleMode()">🌙 / ☀️</button>
+</header>
+
+<!-- HOME -->
+<div id="home" class="section active">
+ <div class="homeBox">
+  <h2>Select LED Type</h2>
+  <button onclick="openSection('regular')">▶ Regular LED</button>
+  <button onclick="openSection('flexible')">▶ Flexible LED</button>
+ </div>
+</div>
+
+<!-- REGULAR -->
+<div id="regular" class="section">
+ <button onclick="goHome()">⬅ Home</button>
+ <h2>Regular LED Calculator</h2>
+ <table>
+  <tr><th>Parameter</th><th>Value</th></tr>
+  <tr>
+   <td>Tile Size (mm)</td>
+   <td>
+    <select id="tileSize" onchange="calcRegular()">
+     <option value="500">500</option>
+     <option value="1000">1000</option>
+    </select>
+   </td>
+  </tr>
+  <tr>
+   <td>Pixel Pitch (mm)</td>
+   <td><input type="number" id="pixelPitch" value="2.5" step="0.01" oninput="calcRegular()"></td>
+  </tr>
+  <tr><td>Total Pixels</td><td id="tp">-</td></tr>
+  <tr><td>Rounded @60Hz</td><td><span id="r60" class="value">-</span></td></tr>
+  <tr><td>Rounded @50Hz</td><td><span id="r50" class="value">-</span></td></tr>
+ </table>
+</div>
+
+<!-- FLEXIBLE -->
+<div id="flexible" class="section">
+ <button onclick="goHome()">⬅ Home</button>
+ <h2>Flexible LED Calculator</h2>
+ <select onchange="updateFlex(this.value)">
+  <option value="">Select Tile</option>
+  <option value="jr25">JR Visuals P2.5</option>
+  <option value="jr186">JR Visuals P1.86</option>
+  <option value="urm">URMIII P2.9 (500mm)</option>
+  <option value="glow">Glowshine CF Pro P2.6 (500mm)</option>
+ </select>
+
+ <table id="flexOut" style="display:none;margin-top:15px">
+  <tr><td>Resolution</td><td id="fres"></td></tr>
+  <tr><td>Total Pixels</td><td id="fpix"></td></tr>
+  <tr><td>Max @60Hz</td><td><span id="fhz60" class="value"></span></td></tr>
+  <tr><td>Max @50Hz</td><td><span id="fhz50" class="value"></span></td></tr>
+ </table>
+</div>
+
+<footer>
+ <strong>MediaPro International</strong><br>
+ <span style="font-size:11px;">LED Signal Tool • v1.1 • Internal Use Only</span><br>
+ <span style="font-size:11px;">© <span id="year"></span> MediaPro International</span>
+</footer>
+
+<script>
+function openSection(id){
+ document.getElementById('home').classList.remove('active');
+ document.getElementById('regular').classList.remove('active');
+ document.getElementById('flexible').classList.remove('active');
+ document.getElementById(id).classList.add('active');
+}
+function goHome(){
+ openSection('home');
+}
+
+function toggleMode(){
+ document.body.classList.toggle('dark');
+}
+
+function calcRegular(){
+ var t=Number(document.getElementById('tileSize').value);
+ var p=Number(document.getElementById('pixelPitch').value);
+ if(!p) return;
+ var tp=Math.round((t/p)*(t/p));
+ document.getElementById('tp').innerText=tp;
+ document.getElementById('r60').innerText=Math.floor(650000/tp);
+ document.getElementById('r50').innerText=Math.floor(750000/tp);
+}
+calcRegular();
+
+var flexData={
+ jr25:{res:'128 × 64',pix:8192},
+ jr186:{res:'172 × 86',pix:14792},
+ urm:{res:'176 × 168',pix:29568},
+ glow:{res:'192 × 192',pix:36864}
+};
+function updateFlex(k){
+ if(!k) return;
+ var d=flexData[k];
+ document.getElementById('flexOut').style.display='table';
+ document.getElementById('fres').innerText=d.res;
+ document.getElementById('fpix').innerText=d.pix;
+ document.getElementById('fhz60').innerText=Math.floor(650000/d.pix);
+ document.getElementById('fhz50').innerText=Math.floor(750000/d.pix);
+}
+
+document.getElementById('year').innerText=new Date().getFullYear();
+</script>
+
+</body>
+</html>
